@@ -1,7 +1,7 @@
 {
   "registry_id": "qnrcs-2026-s",
   "version": "2026",
-  "version_date": "2026-06-07",
+  "version_date": "2026-06-22",
   "framework_type": "control_based",
   "display_mode": "compliance",
   "maturity_scale": {
@@ -19,7 +19,7 @@
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
   "issuer": "CNCS",
   "region": "PT",
-  "verified": false,
+  "verified": true,
   "default_locale": "pt",
   "available_locales": [
     "pt"
@@ -34,7 +34,7 @@
   ],
   "author": "Daniel Barreiros",
   "repository_url": "https://github.com/nis2pme/platform",
-  "notes": "Framework QNRCS 2026, baseado no Regulamento 756/2026, de 22 de junho 2026.",
+  "notes": "Framework QNRCS 2026, baseado no Regulamento n.º 756/2026, de 22 de junho de 2026. Textos alinhados com o regulamento a 2026-11-30.",
   "profiles": [
     {
       "code": "qnrcs-basico",
@@ -1290,12 +1290,6 @@
                   "maturity_level": 1
                 },
                 {
-                  "code": "GR.CO-4.SR-004",
-                  "order": 4,
-                  "mandatory": true,
-                  "maturity_level": 1
-                },
-                {
                   "code": "GR.CO-4.SR-005",
                   "order": 1,
                   "mandatory": true,
@@ -1391,6 +1385,18 @@
                   "maturity_level": 2
                 },
                 {
+                  "code": "GR.CO-5.SR-012",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "GR.CO-5.SR-013",
+                  "order": 6,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
                   "code": "GR.CO-5.SR-009",
                   "order": 1,
                   "mandatory": true,
@@ -1458,6 +1464,12 @@
                 {
                   "code": "GR.CO-6.SR-005",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
+                  "code": "GR.CO-6.SR-006",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 1
                 }
@@ -1920,6 +1932,12 @@
                   "order": 6,
                   "mandatory": true,
                   "maturity_level": 2
+                },
+                {
+                  "code": "GR.FR-3.SR-007",
+                  "order": 7,
+                  "mandatory": true,
+                  "maturity_level": 2
                 }
               ],
               "maturity_levels": [
@@ -2058,6 +2076,12 @@
                   "maturity_level": 1
                 },
                 {
+                  "code": "GR.PP-1.SR-009",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
                   "code": "GR.PP-1.SR-005",
                   "order": 1,
                   "mandatory": true,
@@ -2133,6 +2157,12 @@
                   "order": 5,
                   "mandatory": true,
                   "maturity_level": 1
+                },
+                {
+                  "code": "GR.PP-2.SR-006",
+                  "order": 6,
+                  "mandatory": true,
+                  "maturity_level": 1
                 }
               ],
               "maturity_levels": [
@@ -2176,13 +2206,13 @@
                   "maturity_level": 2
                 },
                 {
-                  "code": "GR.PP-3.SR-004",
+                  "code": "GR.PP-3.SR-006",
                   "order": 4,
                   "mandatory": true,
                   "maturity_level": 2
                 },
                 {
-                  "code": "GR.PP-3.SR-005",
+                  "code": "GR.PP-3.SR-007",
                   "order": 5,
                   "mandatory": true,
                   "maturity_level": 2
@@ -2624,14 +2654,8 @@
                   "maturity_level": 3
                 },
                 {
-                  "code": "GR.CA-5.SR-009",
+                  "code": "GR.CA-5.SR-011",
                   "order": 4,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
-                  "code": "GR.CA-5.SR-010",
-                  "order": 5,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -2780,6 +2804,12 @@
                 {
                   "code": "GR.CA-7.SR-013",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 3
+                },
+                {
+                  "code": "GR.CA-7.SR-014",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -3026,20 +3056,8 @@
                   "maturity_level": 3
                 },
                 {
-                  "code": "ID.GA-1.SR-007",
-                  "order": 3,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
-                  "code": "ID.GA-1.SR-008",
-                  "order": 4,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
                   "code": "ID.GA-1.SR-009",
-                  "order": 5,
+                  "order": 3,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -3109,14 +3127,8 @@
                   "maturity_level": 3
                 },
                 {
-                  "code": "ID.GA-2.SR-008",
-                  "order": 4,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
                   "code": "ID.GA-2.SR-009",
-                  "order": 5,
+                  "order": 4,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -3284,6 +3296,12 @@
                   "order": 4,
                   "mandatory": true,
                   "maturity_level": 1
+                },
+                {
+                  "code": "ID.GA-5.SR-005",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
                 }
               ],
               "maturity_levels": [
@@ -3392,6 +3410,12 @@
                   "maturity_level": 1
                 },
                 {
+                  "code": "ID.GA-7.SR-012",
+                  "order": 6,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
                   "code": "ID.GA-7.SR-006",
                   "order": 1,
                   "mandatory": true,
@@ -3418,6 +3442,12 @@
                 {
                   "code": "ID.GA-7.SR-010",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "ID.GA-7.SR-011",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 2
                 }
@@ -3595,6 +3625,12 @@
                 {
                   "code": "ID.AR-1.SR-004",
                   "order": 4,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
+                  "code": "ID.AR-1.SR-015",
+                  "order": 5,
                   "mandatory": true,
                   "maturity_level": 1
                 },
@@ -3849,6 +3885,12 @@
                 {
                   "code": "ID.AR-5.SR-005",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
+                  "code": "ID.AR-5.SR-011",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 1
                 },
@@ -4179,7 +4221,7 @@
                   "maturity_level": 3
                 },
                 {
-                  "code": "ID.MC-2.SR-002",
+                  "code": "ID.MC-2.SR-006",
                   "order": 2,
                   "mandatory": true,
                   "maturity_level": 3
@@ -4541,6 +4583,12 @@
                   "maturity_level": 2
                 },
                 {
+                  "code": "PR.GA-3.SR-013",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
                   "code": "PR.GA-3.SR-009",
                   "order": 1,
                   "mandatory": true,
@@ -4561,6 +4609,18 @@
                 {
                   "code": "PR.GA-3.SR-012",
                   "order": 4,
+                  "mandatory": true,
+                  "maturity_level": 3
+                },
+                {
+                  "code": "PR.GA-3.SR-014",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 3
+                },
+                {
+                  "code": "PR.GA-3.SR-015",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -4697,6 +4757,18 @@
                 {
                   "code": "PR.GA-5.SR-010",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "PR.GA-5.SR-015",
+                  "order": 6,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "PR.GA-5.SR-016",
+                  "order": 7,
                   "mandatory": true,
                   "maturity_level": 2
                 },
@@ -5436,6 +5508,12 @@
                   "maturity_level": 2
                 },
                 {
+                  "code": "PR.SD-5.SR-014",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
                   "code": "PR.SD-5.SR-010",
                   "order": 1,
                   "mandatory": true,
@@ -5620,7 +5698,13 @@
                   "maturity_level": 1
                 },
                 {
-                  "code": "PR.SP-2.SR-005",
+                  "code": "PR.SP-2.SR-014",
+                  "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
+                  "code": "PR.SP-2.SR-013",
                   "order": 1,
                   "mandatory": true,
                   "maturity_level": 2
@@ -5717,6 +5801,12 @@
                 {
                   "code": "PR.SP-3.SR-005",
                   "order": 5,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
+                  "code": "PR.SP-3.SR-006",
+                  "order": 6,
                   "mandatory": true,
                   "maturity_level": 1
                 }
@@ -5851,6 +5941,12 @@
                   "maturity_level": 1
                 },
                 {
+                  "code": "PR.RI-1.SR-016",
+                  "order": 6,
+                  "mandatory": true,
+                  "maturity_level": 1
+                },
+                {
                   "code": "PR.RI-1.SR-006",
                   "order": 1,
                   "mandatory": true,
@@ -5895,18 +5991,6 @@
                 {
                   "code": "PR.RI-1.SR-013",
                   "order": 3,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
-                  "code": "PR.RI-1.SR-014",
-                  "order": 4,
-                  "mandatory": true,
-                  "maturity_level": 3
-                },
-                {
-                  "code": "PR.RI-1.SR-015",
-                  "order": 5,
                   "mandatory": true,
                   "maturity_level": 3
                 }
@@ -6040,7 +6124,7 @@
                   "maturity_level": 2
                 },
                 {
-                  "code": "PR.RI-4.SR-003",
+                  "code": "PR.RI-4.SR-005",
                   "order": 3,
                   "mandatory": true,
                   "maturity_level": 2
@@ -6586,6 +6670,12 @@
                 {
                   "code": "DE.MC-7.SR-004",
                   "order": 4,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "DE.MC-7.SR-009",
+                  "order": 5,
                   "mandatory": true,
                   "maturity_level": 2
                 },
@@ -7600,6 +7690,12 @@
                 {
                   "code": "RS.MI-1.SR-004",
                   "order": 4,
+                  "mandatory": true,
+                  "maturity_level": 2
+                },
+                {
+                  "code": "RS.MI-1.SR-005",
+                  "order": 5,
                   "mandatory": true,
                   "maturity_level": 2
                 }

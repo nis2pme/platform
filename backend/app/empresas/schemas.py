@@ -11,7 +11,7 @@ from typing import Any
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.empresas.models import DimensaoEmpresa, NivelQNRCS, TipoEntidade
-from app.shared.validacao import SemNulos, teto_em_bytes
+from app.shared.validacao import SemNulos, normalizar_nif, teto_em_bytes
 
 
 class EmpresaSchema(BaseModel):
@@ -37,6 +37,9 @@ class EmpresaSchema(BaseModel):
     # decorativa: quem chamasse a API a direito continuava a ver e a gravar.
     config_seguranca: dict[str, Any] | None = None
     config_notificacoes: dict[str, Any] | None = None
+    # Os valores da instalação, que valem onde a empresa não gravou nenhum: o
+    # ecrã mostra o que está em vigor em vez de um campo vazio. Só on-prem.
+    seguranca_por_omissao: dict[str, int] | None = None
 
     model_config = {"from_attributes": True}
 
@@ -51,7 +54,7 @@ class EmpresaSchema(BaseModel):
         o carregamento seguinte (texto simples não decifra → InvalidToken).
         """
         from app.shared.pii import decifrar_pii
-        from app.shared.politica_seguranca import config_efetiva, configuravel
+        from app.shared.politica_seguranca import config_efetiva, configuravel, valores_por_omissao
 
         _PII_CAMPOS = ("nome", "nif", "email", "website")
         if not isinstance(data, dict):
@@ -70,6 +73,7 @@ class EmpresaSchema(BaseModel):
             data["config_notificacoes"] = None
         else:
             data["config_seguranca"] = config_efetiva(data.get("config_seguranca"))
+            data["seguranca_por_omissao"] = valores_por_omissao()
         return data
 
 
@@ -96,6 +100,13 @@ class AtualizarEmpresaSchema(SemNulos):
         # Cifrados em repouso numa coluna de 500: o criptograma de mais de ~300
         # bytes não cabe.
         return teto_em_bytes(v, 300, info.field_name)
+
+    @field_validator("nif")
+    @classmethod
+    def _nif_valido(cls, v: str | None) -> str | None:
+        # O NIF prende a licença premium e vai nos relatórios: um NIF com o
+        # dígito de controlo errado é recusado aqui, e não só lá adiante.
+        return normalizar_nif(v)
 
     @field_validator("locale_preferido")
     @classmethod

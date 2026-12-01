@@ -836,6 +836,10 @@ def _build_niveis_conteudo(
         if locale_data and locale_data.effort:
             entry["esforco_estimado"] = locale_data.effort
 
+        # Com critério, a "descricao" do nível é a medida do texto normativo.
+        if locale_data and locale_data.criteria:
+            entry["criterio"] = locale_data.criteria
+
         if entry:
             conteudo[key] = entry
 
@@ -1441,6 +1445,9 @@ def get_controlo_detalhe(
         titulo=control_locale.title if control_locale else row.control.code,
         descricao_simples=(
             control_locale.description if control_locale else ""
+        ),
+        descricao_oficial=(
+            control_locale.official_description if control_locale else None
         ),
         critico=row.control.criticality == "critical",
         dominio_id=row.domain.id,

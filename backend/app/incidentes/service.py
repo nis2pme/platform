@@ -1064,12 +1064,20 @@ def verificar_prazos_incidentes(db: Session) -> int:
     Um incidente ainda "por avaliar" (`significativo` a NULL) conta como
     significativo: o relógio legal corre desde o conhecimento, não desde a
     classificação. Um classificado como não significativo só entra se houver
-    violação de dados pessoais (o prazo da CNPD não depende do regime)."""
+    violação de dados pessoais (o prazo da CNPD não depende do regime).
+
+    Só as empresas em serviço: uma suspensa (o trial que terminou) já não entra
+    e não pode continuar a receber avisos e emails de prazos."""
+    from app.empresas.models import empresa_em_servico
+
     agora = datetime.now(timezone.utc)
     incs = db.exec(
-        select(Incidente).where(
+        select(Incidente)
+        .join(Empresa, Empresa.id == Incidente.empresa_id)
+        .where(
             Incidente.deleted_at.is_(None),
             Incidente.estado != EstadoIncidente.FECHADO,
+            empresa_em_servico(),
         )
     ).all()
     por_empresa: dict[uuid.UUID, list[Incidente]] = {}

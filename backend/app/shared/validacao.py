@@ -6,6 +6,7 @@ recusa-o com 422 antes de tocar na base.
 """
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, ClassVar
 
@@ -25,6 +26,33 @@ class SemNulos(BaseModel):
             if nulos:
                 raise ValueError(f"campos que não podem ser nulos: {', '.join(nulos)}")
         return dados
+
+
+def nif_digitos(texto: str | None) -> str:
+    """Só os dígitos de um NIF escrito com espaços, pontos ou prefixo «PT»."""
+    return "".join(c for c in (texto or "") if c.isdigit())
+
+
+def nif_pt_valido(nif: str) -> bool:
+    """NIF português: 9 dígitos com o dígito de controlo certo. É a mesma regra
+    do serviço de licenças, que recusa um NIF sem ela."""
+    if not re.fullmatch(r"\d{9}", nif or ""):
+        return False
+    controlo = 11 - sum(int(nif[i]) * (9 - i) for i in range(8)) % 11
+    return (0 if controlo >= 10 else controlo) == int(nif[8])
+
+
+def normalizar_nif(texto: str | None) -> str | None:
+    """O NIF como fica guardado: 9 dígitos, sem espaços nem prefixo. Vazio é
+    «sem NIF». Recusa o que não for um NIF português válido."""
+    if texto is None or not texto.strip():
+        return None
+    limpo = re.sub(r"[\s.\-]", "", texto)
+    if limpo[:2].upper() == "PT":
+        limpo = limpo[2:]
+    if not nif_pt_valido(limpo):
+        raise ValueError("NIF inválido")
+    return limpo
 
 
 def teto_em_bytes(valor: str | None, maximo: int, campo: str) -> str | None:

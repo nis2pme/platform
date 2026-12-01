@@ -92,6 +92,20 @@ No fim, abre no browser o URL que aparece (ex.: `https://192.168.1.50`) para cor
 
 > 🔄 **Atualizar pelo interface.** Corre o instalador como root num servidor com systemd (`curl -fsSL … | sudo bash`) e ele instala também o agente de atualização, que faz funcionar o botão **Atualizar** em **Definições → Atualizações**. Sem root ou sem systemd a instalação funciona na mesma, mas esse botão não; o instalador avisa quando é o caso. Usa `--sem-agente` para não o instalar.
 
+> ⚠️ **Instalaste entre 11 de outubro e 3 de novembro de 2026, ou a partir da tag `v0.4.1`? Confirma o agente de atualização antes de carregares em Atualizar pela primeira vez.** O agente dessa altura valida a atualização com um padrão que o GNU grep trata muito mal: a primeira atualização pode ficar parada cerca de 15 minutos e ocupar mais de 1 GB de memória, e um servidor pequeno pode ficar sem memória. Depois dessa atualização o agente substitui-se a si próprio e o problema desaparece. Para confirmar (mostra `1` se o teu agente é afetado, `0` se não é):
+>
+> ```sh
+> grep -c '{1,8192}' /usr/local/lib/nis2pme/nis2pme-agente.sh
+> ```
+>
+> Se mostrar `1`, põe tu o agente atual no lugar — o mesmo ficheiro que a atualização instalaria:
+>
+> ```sh
+> curl -fsSL https://raw.githubusercontent.com/nis2pme/platform/v0.4.3/agente/nis2pme-agente.sh -o /tmp/nis2pme-agente.sh
+> sha256sum /tmp/nis2pme-agente.sh   # tem de dar 2560d385589fd0b3f0d1a4e2f9adb9b0944d80a1bcb27e568bbc76014e454bf5
+> sudo install -m 755 /tmp/nis2pme-agente.sh /usr/local/lib/nis2pme/nis2pme-agente.sh
+> ```
+
 > ℹ️ **O one-liner corre sem perguntas.** Ao ser enviado para o `bash` não tem terminal, por isso usa defaults: o menu de idioma é saltado (**Português**) e é gerado um **certificado temporário self-signed** (o browser avisa na 1.ª visita — é normal). Para escolheres o idioma e o modo TLS (certificado próprio / atrás de proxy / self-signed), descarrega e corre antes: `sh start_nis2pme.sh`. Podes definir ou substituir o certificado no assistente de primeira configuração.
 
 ### Opção 2 — Docker Compose (um pouco mais de controlo)

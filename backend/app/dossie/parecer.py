@@ -571,6 +571,15 @@ def _mapa_controlos(db: Session, empresa: Empresa) -> dict[str, ControloEmpresaV
     return {code: ce for ce, code in linhas}
 
 
+def _so_data(texto: str) -> bool:
+    """O prazo sugerido é só uma data ISO (AAAA-MM-DD), sem mais nada."""
+    try:
+        date.fromisoformat(texto.strip())
+    except ValueError:
+        return False
+    return len(texto.strip()) == 10
+
+
 def _prazo_do_achado(prazo_sugerido: str) -> date:
     """Prazo sugerido em texto → data da tarefa (ISO à cabeça, senão 30 dias)."""
     try:
@@ -726,7 +735,9 @@ def confirmar(
         detalhes = [a["descricao"]]
         if a["acao_recomendada"]:
             detalhes.append(a["acao_recomendada"])
-        if a["prazo_sugerido"]:
+        # Uma data sozinha já é o prazo da tarefa (mostrado na língua de quem lê);
+        # um prazo em texto livre diz mais do que a data e fica na descrição.
+        if a["prazo_sugerido"] and not _so_data(a["prazo_sugerido"]):
             detalhes.append(a["prazo_sugerido"])
         descricao = "\n\n".join(detalhes)
         dono = donos.get(_chave_achado(a, i))

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Column, JSON, Text
+from sqlalchemy import Column, JSON, Text, and_
 from sqlmodel import Field, Relationship, SQLModel
 
 if TYPE_CHECKING:  # só para as anotações da relação; evita o import circular
@@ -130,3 +130,17 @@ class Empresa(SQLModel, table=True):
 
     # Relationships (declaradas aqui para referência; evita imports circulares)
     utilizadores: list["Utilizador"] = Relationship(back_populates="empresa")  # type: ignore[name-defined]
+
+
+def empresa_em_servico():
+    """Condição SQL de uma empresa em serviço: ativa, não suspensa e não apagada.
+
+    É a regra dos trabalhos de fundo (ticks e avisos por email). Uma empresa
+    suspensa — um trial que terminou, por exemplo — já não consegue entrar, e
+    não pode continuar a receber emails nem a acumular avisos que ninguém lê.
+    """
+    return and_(
+        Empresa.ativo.is_(True),  # type: ignore[attr-defined]
+        Empresa.suspenso.is_(False),  # type: ignore[attr-defined]
+        Empresa.deleted_at.is_(None),  # type: ignore[union-attr]
+    )

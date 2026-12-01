@@ -1,10 +1,12 @@
 """
 Notificações por email — alertas de prazos de incidentes + resumo semanal.
 
-Gate duplo, verificado ANTES de qualquer ação (nesta ordem):
+Gate da instalação, verificado ANTES de qualquer ação (nesta ordem):
   1. EMAIL_NOTIFICACOES=true no .env  (interruptor mestre destas notificações)
   2. Email configurado: EMAIL_ENABLED=true + provedor com credenciais
      (SMTP_HOST para "smtp"; RESEND_API_KEY para "resend")
+Depois, por empresa: tem de estar em serviço (ativa, não suspensa, não apagada)
+e não ter desligado os avisos por email nas Definições.
 
 Dedup: cada envio regista uma chave única em `email_envios` (constraint UNIQUE
 na BD) — o mesmo aviso nunca sai duas vezes, mesmo com ticks repetidos ou
@@ -261,6 +263,31 @@ def _email_da_empresa(db: Session, empresa_id: uuid.UUID) -> bool:
     return politica(db, empresa_id).email_notificacoes
 
 
+def _empresa_em_servico(db: Session, empresa_id: uuid.UUID) -> bool:
+    """A empresa existe e está em serviço (ativa, não suspensa, não apagada).
+
+    Sem isto, um trial suspenso continuava a receber os avisos de prazos de
+    incidentes até ser apagado: a suspensão corta o acesso, não os emails.
+    """
+    from app.empresas.models import Empresa, empresa_em_servico
+
+    return db.exec(
+        select(Empresa.id).where(Empresa.id == empresa_id, empresa_em_servico())
+    ).first() is not None
+
+
+def _pode_avisar(db: Session, empresa_id: uuid.UUID) -> bool:
+    """Os três interruptores de um aviso por email, verificados antes de gravar a
+    chave de envio: a instalação, a empresa em serviço e as Definições da empresa.
+    A chave só se grava quando o email vai mesmo sair; se a empresa voltar ao
+    serviço, o aviso que ainda for verdade sai no tick seguinte."""
+    return (
+        notificacoes_email_ativas()
+        and _empresa_em_servico(db, empresa_id)
+        and _email_da_empresa(db, empresa_id)
+    )
+
+
 def notificacoes_email_ativas() -> bool:
     """Gate duplo: interruptor mestre no .env E email configurado."""
     from app.config import get_settings
@@ -400,7 +427,7 @@ def alertar_prazo_incidente(
     """
     from app.incidentes.textos import MARCOS_TXT, REFERENCIA_MARCO
 
-    if not notificacoes_email_ativas() or not _email_da_empresa(db, empresa_id):
+    if not _pode_avisar(db, empresa_id):
         return False
     chave = f"incidente:{incidente_id}:{marco}"
     if prazo is not None:
@@ -468,7 +495,7 @@ def alertar_fim_de_acesso(
     Um email por marco (dias antes do fim, ou a entrada na tolerância) aos
     administradores. Devolve True se foi despachado.
     """
-    if not notificacoes_email_ativas() or not _email_da_empresa(db, empresa_id):
+    if not _pode_avisar(db, empresa_id):
         return False
     chave = f"acesso:{empresa_id}:{tipo}:{termina_em.date().isoformat()}:{marco}"
     if not _registar_envio(db, empresa_id, chave):
@@ -513,7 +540,7 @@ def alertar_pedido_premium(
     """
     if evento not in {"pronto", "recusado", "falhou", "ativado"}:
         return False
-    if not notificacoes_email_ativas() or not _email_da_empresa(db, empresa_id):
+    if not _pode_avisar(db, empresa_id):
         return False
     chave = f"premium:{empresa_id}:{chave_evento}"
     if not _registar_envio(db, empresa_id, chave):
@@ -546,7 +573,7 @@ def alertar_atualizacao_falhada(
     Email aos administradores: uma atualização pedida pelo interface não terminou
     (falhou ou foi revertida). Uma vez por pedido. Devolve True se foi despachado.
     """
-    if not notificacoes_email_ativas() or not _email_da_empresa(db, empresa_id):
+    if not _pode_avisar(db, empresa_id):
         return False
     chave = f"atualizacao:{empresa_id}:{pedido_id}"
     if not _registar_envio(db, empresa_id, chave):
@@ -572,7 +599,7 @@ def alertar_backup_incompleto(db: Session, *, empresa_id: uuid.UUID) -> bool:
     No máximo um por dia (o agendado é diário; os manuais não o repetem).
     Devolve True se foi despachado.
     """
-    if not notificacoes_email_ativas() or not _email_da_empresa(db, empresa_id):
+    if not _pode_avisar(db, empresa_id):
         return False
     chave = f"backup_incompleto:{empresa_id}:{datetime.now(timezone.utc).date().isoformat()}"
     if not _registar_envio(db, empresa_id, chave):
@@ -624,15 +651,13 @@ def enviar_digest_semanal(db: Session) -> int:
     if not notificacoes_email_ativas():
         return 0
 
-    from app.empresas.models import Empresa
+    from app.empresas.models import Empresa, empresa_em_servico
 
     agora = datetime.now(timezone.utc)
     ano, semana, _ = agora.isocalendar()
     enviados = 0
 
-    empresas = db.exec(
-        select(Empresa).where(Empresa.ativo.is_(True), Empresa.suspenso.is_(False))
-    ).all()
+    empresas = db.exec(select(Empresa).where(empresa_em_servico())).all()
     for empresa in empresas:
         lingua = _lingua(getattr(empresa, "locale_preferido", None))
         try:

@@ -13,6 +13,7 @@ sai como payload localizado (o PDF é gerado no cliente, como nos módulos premi
 from __future__ import annotations
 
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 
@@ -42,16 +43,23 @@ OperarDep = Depends(require_capability("tarefas", ClasseAcao.OPERAR))
 EliminarDep = Depends(require_capability("tarefas", ClasseAcao.ELIMINAR))
 
 
+# `proprias` = as da empresa (separador «Tarefas recorrentes»); `pareceres` = as
+# que vieram de um parecer (separador «Recomendações»); `todas` = as duas.
+Origem = Literal["todas", "proprias", "pareceres"]
+
+
 @router.get("", response_model=ListaTarefasSchema, summary="Listar tarefas")
-def listar(utilizador: CurrentUserDep, db: SessionDep, incluir_inativas: bool = False):
+def listar(
+    utilizador: CurrentUserDep, db: SessionDep, incluir_inativas: bool = False, origem: Origem = "todas",
+):
     empresa = get_empresa_ativa(db, utilizador)
-    return service.listar_tarefas(db, empresa.id, incluir_inativas)
+    return service.listar_tarefas(db, empresa.id, incluir_inativas, origem)
 
 
 @router.get("/painel", response_model=PainelTarefasSchema, summary="Indicadores do módulo")
-def obter_painel(utilizador: CurrentUserDep, db: SessionDep):
+def obter_painel(utilizador: CurrentUserDep, db: SessionDep, origem: Origem = "todas"):
     empresa = get_empresa_ativa(db, utilizador)
-    return service.painel(db, empresa.id)
+    return service.painel(db, empresa.id, origem)
 
 
 @router.get("/catalogo", response_model=list[ItemCatalogoSchema], summary="Obrigações pré-definidas")

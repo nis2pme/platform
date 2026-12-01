@@ -716,8 +716,15 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     # Os textos e as listas acima do teto vão também por campo, para o ecrã dizer qual encurtar:
     # o `detail` é uma frase, e dela já não se tira o campo.
     campos_acima_do_teto = []
+    # Os campos do corpo que foram recusados, só pelo nome (nunca o valor): o
+    # ecrã diz qual corrigir sem ter de ler a frase, que vem traduzida.
+    campos_invalidos: list[str] = []
     for error in exc.errors():
         mensagem = error["msg"]
+
+        loc = error.get("loc") or ()
+        if len(loc) >= 2 and loc[0] == "body" and str(loc[1]) not in campos_invalidos:
+            campos_invalidos.append(str(loc[1]))
 
         acima = _campo_acima_do_teto(error)
         if acima:
@@ -746,6 +753,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     conteudo: dict = {"detail": traduzir_mensagem(detail_msg, _locale_do_pedido(request))}
     if campos_acima_do_teto:
         conteudo["campos_acima_do_teto"] = campos_acima_do_teto
+    if campos_invalidos:
+        conteudo["campos_invalidos"] = campos_invalidos
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=conteudo)
 
 

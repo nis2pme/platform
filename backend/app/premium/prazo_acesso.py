@@ -288,13 +288,10 @@ def _resolver_outros(db: Session, empresa_id: uuid.UUID, *, chave_atual: str | N
 def avisar_fim_de_acesso(db: Session, premium=None, *, agora: datetime | None = None) -> int:
     """Corpo do tick diário. Devolve quantas empresas receberam um aviso novo."""
     from app.config import get_settings
-    from app.empresas.models import Empresa
+    from app.empresas.models import Empresa, empresa_em_servico
 
     agora = agora or datetime.now(timezone.utc)
-    consulta = select(Empresa).where(
-        Empresa.deleted_at.is_(None),  # type: ignore[union-attr]
-        Empresa.suspenso.is_(False),  # type: ignore[attr-defined]
-    )
+    consulta = select(Empresa).where(empresa_em_servico())
     if get_settings().DEPLOYMENT_MODE == "saas":
         from sqlalchemy import or_
 

@@ -26,7 +26,7 @@ from sqlmodel import Session, select
 
 from app.auth.models import RoleUtilizador, Utilizador
 from app.config import get_settings
-from app.empresas.models import Empresa
+from app.empresas.models import Empresa, empresa_em_servico
 from app.evidencias import ligacoes
 from app.evidencias.models import Evidencia, TipoEvidencia
 from app.frameworks.runtime import nivel_qnrcs_efetivo
@@ -81,12 +81,7 @@ def processar_conetores(db: Session, premium=None, cli=None) -> dict:
         return {"empresas": 0}
 
     totais = {"empresas": 0, "eventos": 0, "notificacoes": 0, "evidencias": 0}
-    empresas = db.exec(
-        select(Empresa).where(
-            Empresa.ativo == True,  # noqa: E712
-            Empresa.suspenso == False,  # noqa: E712
-        )
-    ).all()
+    empresas = db.exec(select(Empresa).where(empresa_em_servico())).all()
     for empresa in empresas:
         try:
             # Qualquer fonte: o sidecar devolve só o que é das fontes a que a

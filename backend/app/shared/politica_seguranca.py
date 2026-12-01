@@ -101,6 +101,18 @@ def configuravel() -> bool:
     return settings.DEPLOYMENT_MODE == "onprem"
 
 
+def valores_por_omissao() -> dict[str, int]:
+    """Os valores da instalação: os que valem quando a empresa não grava nenhum.
+
+    O ecrã mostra-os no lugar de um campo vazio, para se ver o que está em vigor.
+    """
+    return {
+        "password_min": _aplicar_clamp("password_min", PASSWORD_MIN),
+        "backup_retencao_dias": _aplicar_clamp("backup_retencao_dias", settings.BACKUP_RETENCAO),
+        "max_upload_mb": _aplicar_clamp("max_upload_mb", settings.MAX_UPLOAD_SIZE_MB),
+    }
+
+
 def politica(db: Session, empresa_id) -> Politica:
     """Resolve a política em vigor para uma empresa.
 
@@ -120,9 +132,10 @@ def politica(db: Session, empresa_id) -> Politica:
             seguranca = empresa.config_seguranca
             notificacoes = empresa.config_notificacoes
 
-    password_min = _do_tenant(seguranca, "password_min") or PASSWORD_MIN
-    retencao = _do_tenant(seguranca, "backup_retencao_dias") or settings.BACKUP_RETENCAO
-    upload = _do_tenant(seguranca, "max_upload_mb") or settings.MAX_UPLOAD_SIZE_MB
+    omissao = valores_por_omissao()
+    password_min = _do_tenant(seguranca, "password_min") or omissao["password_min"]
+    retencao = _do_tenant(seguranca, "backup_retencao_dias") or omissao["backup_retencao_dias"]
+    upload = _do_tenant(seguranca, "max_upload_mb") or omissao["max_upload_mb"]
 
     email = settings.EMAIL_NOTIFICACOES
     if isinstance(notificacoes, dict) and isinstance(notificacoes.get("email"), bool):

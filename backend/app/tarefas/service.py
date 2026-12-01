@@ -240,11 +240,22 @@ def _schema(t: Tarefa, hoje: date, nome: str | None, total_conclusoes: int = 0) 
     return s
 
 
+def _filtro_origem(origem: str) -> list:
+    """As tarefas da própria empresa e as que vieram de um parecer (achados de
+    auditoria e recomendações de consultoria) vivem em separadores diferentes.
+    `todas` junta-as (contador do menu)."""
+    if origem == "proprias":
+        return [Tarefa.origem_parecer_id.is_(None)]
+    if origem == "pareceres":
+        return [Tarefa.origem_parecer_id.is_not(None)]
+    return []
+
+
 def listar_tarefas(
-    db: Session, empresa_id: uuid.UUID, incluir_inativas: bool = False
+    db: Session, empresa_id: uuid.UUID, incluir_inativas: bool = False, origem: str = "todas"
 ) -> ListaTarefasSchema:
     hoje = datetime.now(timezone.utc).date()
-    filtros = [Tarefa.empresa_id == empresa_id, Tarefa.deleted_at.is_(None)]
+    filtros = [Tarefa.empresa_id == empresa_id, Tarefa.deleted_at.is_(None), *_filtro_origem(origem)]
     if not incluir_inativas:
         filtros.append(Tarefa.ativa.is_(True))
     tarefas = db.exec(
@@ -296,13 +307,14 @@ def obter_tarefa(
     return detalhe
 
 
-def painel(db: Session, empresa_id: uuid.UUID) -> PainelTarefasSchema:
+def painel(db: Session, empresa_id: uuid.UUID, origem: str = "todas") -> PainelTarefasSchema:
     hoje = datetime.now(timezone.utc).date()
     tarefas = db.exec(
         select(Tarefa).where(
             Tarefa.empresa_id == empresa_id,
             Tarefa.deleted_at.is_(None),
             Tarefa.ativa.is_(True),
+            *_filtro_origem(origem),
         )
     ).all()
     a_vencer = em_atraso = em_dia = 0
@@ -572,10 +584,15 @@ def _notificar_prazo(db: Session, t: Tarefa, hoje: date) -> int:
 
 def verificar_prazos_tarefas(db: Session) -> int:
     """Varre as tarefas ativas e notifica prazos a vencer/em atraso.
-    Chamado por um tick diário no arranque (ver main.py). Idempotente por prazo."""
+    Chamado por um tick diário no arranque (ver main.py). Idempotente por prazo.
+    Só as empresas em serviço: uma suspensa já não entra para ler os avisos."""
+    from app.empresas.models import Empresa, empresa_em_servico
+
     hoje = datetime.now(timezone.utc).date()
     tarefas = db.exec(
-        select(Tarefa).where(Tarefa.deleted_at.is_(None), Tarefa.ativa.is_(True))
+        select(Tarefa)
+        .join(Empresa, Empresa.id == Tarefa.empresa_id)
+        .where(Tarefa.deleted_at.is_(None), Tarefa.ativa.is_(True), empresa_em_servico())
     ).all()
     total = sum(_notificar_prazo(db, t, hoje) for t in tarefas)
     if total:

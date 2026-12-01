@@ -46,13 +46,18 @@ def suspender_empresa(
     db: Session = Depends(get_session, scope="function"),
     x_actor: str = Header(default="desconhecido", alias="X-Actor"),
 ) -> dict:
-    # Este caminho é o relógio do trial (a borda de registo). Um cliente que já
-    # passou a plano pago — ou que nem tem plano — não se suspende por ele: a
-    # borda marca-o como convertido. A suspensão manual é do superadmin.
+    # Este caminho é o relógio do trial (a borda de registo). Um cliente com outro
+    # plano gravado (pago, ou «nenhum» decidido pelo operador) não se suspende por
+    # ele: a borda marca-o como convertido. A suspensão manual é do superadmin.
+    #
+    # Sem plano gravado, suspende-se. A passagem a plano pago grava sempre o plano
+    # (é o «Plano» do superadmin), por isso um plano vazio é um trial de antes de
+    # haver a coluna: tratá-lo como pago dava-lhe acesso grátis sem fim e tirava-o
+    # da eliminação. Uma suspensão a mais desfaz-se no superadmin; essa não se via.
     from app.empresas.models import Empresa
 
     atual = db.get(Empresa, empresa_id)
-    if atual is not None and atual.plano != "trial":
+    if atual is not None and atual.plano is not None and atual.plano != "trial":
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"codigo": "nao_e_trial"})
     empresa = service.definir_suspensao(db, empresa_id, True, x_actor, request)
     return {"empresa_id": str(empresa.id), "suspenso": empresa.suspenso}

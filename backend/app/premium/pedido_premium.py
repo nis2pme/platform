@@ -28,6 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.config import get_settings
+from app.shared.validacao import nif_digitos, nif_pt_valido
 
 logger = logging.getLogger(__name__)
 
@@ -249,19 +250,6 @@ def _escrever_pedido_agente(linhas: dict[str, str]) -> str:
 # O que o administrador faz
 # ---------------------------------------------------------------------------
 
-def _nif_digitos(texto: str | None) -> str:
-    return "".join(c for c in (texto or "") if c.isdigit())
-
-
-def nif_pt_valido(nif: str) -> bool:
-    """NIF português: 9 dígitos com o dígito de controlo certo (a mesma regra do
-    serviço de licenças, que o recusa sem ela)."""
-    if not re.fullmatch(r"\d{9}", nif or ""):
-        return False
-    controlo = 11 - sum(int(nif[i]) * (9 - i) for i in range(8)) % 11
-    return (0 if controlo >= 10 else controlo) == int(nif[8])
-
-
 def dados_da_empresa(db, empresa_id: uuid.UUID) -> dict:
     """Nome, NIF e email da empresa (decifrados) para preencher o pedido."""
     from app.empresas.models import Empresa
@@ -272,7 +260,7 @@ def dados_da_empresa(db, empresa_id: uuid.UUID) -> dict:
         return {"nome": "", "nif": "", "email": "", "locale": "pt"}
     return {
         "nome": decifrar_pii(empresa.nome) or "",
-        "nif": _nif_digitos(decifrar_pii(empresa.nif)),
+        "nif": nif_digitos(decifrar_pii(empresa.nif)),
         "email": decifrar_pii(empresa.email) or "",
         "locale": empresa.locale_preferido or "pt",
     }
@@ -290,8 +278,11 @@ def motivo_nao_pode_pedir(db, empresa_id: uuid.UUID) -> str | None:
         return "em_curso"
     if not agente_ativo():
         return "agente_inativo"
-    if not nif_pt_valido(dados_da_empresa(db, empresa_id)["nif"]):
+    nif = dados_da_empresa(db, empresa_id)["nif"]
+    if not nif:
         return "sem_nif"
+    if not nif_pt_valido(nif):
+        return "nif_invalido"
     return None
 
 

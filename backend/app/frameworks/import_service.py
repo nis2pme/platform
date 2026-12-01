@@ -533,12 +533,14 @@ def _upsert_control_locale(
             locale=locale,
             title=data.get("title", ""),
             description=data.get("description", ""),
+            official_description=data.get("official_description"),
             implementation_guide=data.get("implementation_guide"),
             evidence_examples=data.get("evidence_examples"),
         ))
     else:
         obj.title = data.get("title", obj.title)
         obj.description = data.get("description", obj.description)
+        obj.official_description = data.get("official_description", obj.official_description)
         if "implementation_guide" in data:
             obj.implementation_guide = data.get("implementation_guide")
         elif "maturity_levels" in data:
@@ -593,6 +595,7 @@ def _upsert_maturity_level_locale(
             evidence_examples=evidence_examples,
             tip=data.get("tip"),
             effort=data.get("effort"),
+            criteria=data.get("criteria"),
         ))
     else:
         obj.description = data.get("description", obj.description)
@@ -600,6 +603,7 @@ def _upsert_maturity_level_locale(
         obj.evidence_examples = evidence_examples
         obj.tip = data.get("tip", obj.tip)
         obj.effort = data.get("effort", obj.effort)
+        obj.criteria = data.get("criteria", obj.criteria)
 
 
 def _upsert_profile_locale(

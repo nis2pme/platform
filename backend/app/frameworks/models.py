@@ -218,6 +218,12 @@ class ControlLocale(SQLModel, table=True):
     locale: str = Field(max_length=10)
     title: str = Field(max_length=255)
     description: str = Field(default="", sa_column=Column(Text))
+    # Descrição do controlo tal como está no texto normativo (o "description" é a
+    # versão em linguagem simples). Vazia quando o catálogo não a traz.
+    official_description: Optional[str] = Field(
+        default=None,
+        sa_column=Column(Text, nullable=True),
+    )
     implementation_guide: Optional[list] = Field(
         default=None,
         sa_column=Column("implementation_guide_json", JSON, nullable=True),
@@ -327,6 +333,12 @@ class MaturityLevelLocale(SQLModel, table=True):
         sa_column=Column(Text, nullable=True),
     )
     effort: Optional[str] = Field(
+        default=None,
+        sa_column=Column(Text, nullable=True),
+    )
+    # Critério de verificação do texto normativo para este nível. Quando existe, o
+    # "description" do nível é a medida normativa e não um resumo.
+    criteria: Optional[str] = Field(
         default=None,
         sa_column=Column(Text, nullable=True),
     )

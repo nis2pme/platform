@@ -92,6 +92,20 @@ When it finishes, open the URL it prints (e.g. `https://192.168.1.50`) in your b
 
 > 🔄 **Updating from the web interface.** Run the installer as root on a server with systemd (`curl -fsSL … | sudo bash`) and it also installs the update agent, which powers the **Update** button in **Settings → Updates**. Without root or systemd the installation works the same, but that button does not; the installer tells you when that is the case. Use `--sem-agente` to skip the agent.
 
+> ⚠️ **Installed between 11 October and 3 November 2026, or from tag `v0.4.1`? Check the update agent before your first click on Update.** The agent from that period validates the update with a pattern that GNU grep handles very badly: the first update can stall for about 15 minutes and take more than 1 GB of memory, and a small server may run out of memory. After that update the agent replaces itself and the problem is gone. To check (prints `1` if your agent is affected, `0` if not):
+>
+> ```sh
+> grep -c '{1,8192}' /usr/local/lib/nis2pme/nis2pme-agente.sh
+> ```
+>
+> If it prints `1`, put the current agent in place yourself — the same file the update would install:
+>
+> ```sh
+> curl -fsSL https://raw.githubusercontent.com/nis2pme/platform/v0.4.3/agente/nis2pme-agente.sh -o /tmp/nis2pme-agente.sh
+> sha256sum /tmp/nis2pme-agente.sh   # must be 2560d385589fd0b3f0d1a4e2f9adb9b0944d80a1bcb27e568bbc76014e454bf5
+> sudo install -m 755 /tmp/nis2pme-agente.sh /usr/local/lib/nis2pme/nis2pme-agente.sh
+> ```
+
 > ℹ️ **The one-liner runs without prompts.** Piped into `bash` it has no terminal, so it uses defaults: the language menu is skipped (**Portuguese**) and a **temporary self-signed certificate** is generated (your browser warns on the first visit — this is expected). To be prompted for the language and the TLS option (your own certificate / behind-a-proxy / self-signed), download and run it instead: `sh start_nis2pme.sh`. You can set or replace the certificate during the first-run setup wizard.
 
 ### Option 2 — Docker Compose (a bit more control)

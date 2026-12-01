@@ -134,6 +134,8 @@ class ControloDetalheSchema(BaseModel):
     codigo: str
     titulo: str
     descricao_simples: str
+    # Descrição do texto normativo (ex.: Regulamento n.º 756/2026, Anexo I).
+    descricao_oficial: str | None = None
     critico: bool
     dominio_id: uuid.UUID
     dominio_codigo: str
@@ -145,7 +147,9 @@ class ControloDetalheSchema(BaseModel):
 
     # Conteúdo de apoio por nível de maturidade.
     # Retrocompatível com chaves antigas e novas:
-    # {"1": {"descricao": str, "indicadores": list[str], "evidencias": list[str],
+    # Com "criterio" (critério de verificação normativo), a "descricao" é a medida
+    # normativa do nível.
+    # {"1": {"descricao": str, "criterio": str, "indicadores": list[str], "evidencias": list[str],
     #         "dica_pratica": str, "esforco_estimado": str,
     #         "guia_implementacao": list[str], "exemplos_evidencias": list[str]}, ...}
     niveis_conteudo: dict | None = None

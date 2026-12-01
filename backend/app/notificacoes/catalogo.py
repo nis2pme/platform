@@ -86,6 +86,7 @@ class Codigo:
     TAREFA_PRAZO_ATRASO = "tarefa.prazo_atraso"
     CONTROLO_APROVADO = "controlo.aprovado"
     CONTROLO_NAO_APROVADO = "controlo.nao_aprovado"
+    CONTROLO_REQUISITOS_REVISTOS = "controlo.requisitos_revistos"
     PARECER_PEDIDO = "parecer.pedido_esclarecimento"
     PARECER_RELAY_DISPONIVEL = "parecer.relay_disponivel"
     PARECER_RELAY_A_EXPIRAR = "parecer.relay_a_expirar"
@@ -156,6 +157,16 @@ _DEFINICOES: tuple[DefinicaoNotificacao, ...] = (
         Codigo.CONTROLO_NAO_APROVADO, _C.CONTROLOS, _S.AVISO,
         entidade_tipo="ControloEmpresaV2", acionavel=True, dedup=False,
         params_pii=("auditor",),
+    ),
+
+    # --- Requisitos de um controlo revistos numa atualização do catálogo -------
+    # params: {"controlo": str}
+    # O controlo estava implementado (ou aprovado) e deixou de estar completo no
+    # nível que o perfil exige, porque o catálogo passou a pedir mais. Uma por
+    # controlo e atualização.
+    DefinicaoNotificacao(
+        Codigo.CONTROLO_REQUISITOS_REVISTOS, _C.CONTROLOS, _S.AVISO,
+        entidade_tipo="ControloEmpresaV2",
     ),
 
     # --- Parecer do auditor externo -----------------------------------------
